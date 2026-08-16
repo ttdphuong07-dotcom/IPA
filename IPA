@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Phonetics Classification Game</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f6f9;
+    text-align:center;
+    padding:30px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 0 15px rgba(0,0,0,0.15);
+}
+
+h1{
+    color:#2c3e50;
+}
+
+.sound{
+    font-size:70px;
+    margin:20px;
+    font-weight:bold;
+    color:#e74c3c;
+}
+
+.section{
+    margin:15px 0;
+}
+
+label{
+    font-weight:bold;
+}
+
+select{
+    padding:8px;
+    width:250px;
+    margin-top:5px;
+}
+
+button{
+    padding:10px 20px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    margin:10px;
+    font-size:16px;
+}
+
+.check{
+    background:#27ae60;
+    color:white;
+}
+
+.next{
+    background:#3498db;
+    color:white;
+}
+
+#result{
+    margin-top:20px;
+    font-size:18px;
+    font-weight:bold;
+}
+
+#score{
+    margin-top:15px;
+    font-size:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>English Phonetics Classification Game</h1>
+
+<h2 id="type"></h2>
+
+<div class="sound" id="symbol"></div>
+
+<div id="consonantFields">
+
+<div class="section">
+<label>Voicing</label><br>
+<select id="voicing">
+<option value="">Choose...</option>
+<option>Voiced</option>
+<option>Voiceless</option>
+</select>
+</div>
+
+<div class="section">
+<label>Place of Articulation</label><br>
+<select id="place">
+<option value="">Choose...</option>
+<option>Bilabial</option>
+<option>Labiodental</option>
+<option>Dental</option>
+<option>Alveolar</option>
+<option>Postalveolar</option>
+<option>Palatal</option>
+<option>Velar</option>
+<option>Glottal</option>
+</select>
+</div>
+
+<div class="section">
+<label>Manner of Articulation</label><br>
+<select id="manner">
+<option value="">Choose...</option>
+<option>Plosive</option>
+<option>Fricative</option>
+<option>Affricate</option>
+<option>Nasal</option>
+<option>Approximant</option>
+<option>Lateral Approximant</option>
+</select>
+</div>
+
+</div>
+
+<div id="vowelFields">
+
+<div class="section">
+<label>Length</label><br>
+<select id="length">
+<option value="">Choose...</option>
+<option>Short</option>
+<option>Long</option>
+</select>
+</div>
+
+<div class="section">
+<label>Tongue Position</label><br>
+<select id="position">
+<option value="">Choose...</option>
+<option>Front</option>
+<option>Central</option>
+<option>Back</option>
+</select>
+</div>
+
+<div class="section">
+<label>Tongue Height</label><br>
+<select id="height">
+<option value="">Choose...</option>
+<option>High</option>
+<option>Mid</option>
+<option>Low</option>
+</select>
+</div>
+
+<div class="section">
+<label>Lip Rounding</label><br>
+<select id="rounding">
+<option value="">Choose...</option>
+<option>Rounded</option>
+<option>Unrounded</option>
+<option>Neutral</option>
+</select>
+</div>
+
+</div>
+
+<button class="check" onclick="checkAnswer()">Check Answer</button>
+<button class="next" onclick="newQuestion()">Next Sound</button>
+
+<div id="result"></div>
+<div id="score">Score: 0 / 0</div>
+
+</div>
+
+<script>
+
+const consonants = [
+{
+symbol:"/p/",
+voicing:"Voiceless",
+place:"Bilabial",
+manner:"Plosive"
+},
+{
+symbol:"/b/",
+voicing:"Voiced",
+place:"Bilabial",
+manner:"Plosive"
+},
+{
+symbol:"/t/",
+voicing:"Voiceless",
+place:"Alveolar",
+manner:"Plosive"
+},
+{
+symbol:"/d/",
+voicing:"Voiced",
+place:"Alveolar",
+manner:"Plosive"
+},
+{
+symbol:"/k/",
+voicing:"Voiceless",
+place:"Velar",
+manner:"Plosive"
+},
+{
+symbol:"/g/",
+voicing:"Voiced",
+place:"Velar",
+manner:"Plosive"
+},
+{
+symbol:"/f/",
+voicing:"Voiceless",
+place:"Labiodental",
+manner:"Fricative"
+},
+{
+symbol:"/v/",
+voicing:"Voiced",
+place:"Labiodental",
+manner:"Fricative"
+},
+{
+symbol:"/θ/",
+voicing:"Voiceless",
+place:"Dental",
+manner:"Fricative"
+},
+{
+symbol:"/ð/",
+voicing:"Voiced",
+place:"Dental",
+manner:"Fricative"
+},
+{
+symbol:"/s/",
+voicing:"Voiceless",
+place:"Alveolar",
+manner:"Fricative"
+},
+{
+symbol:"/z/",
+voicing:"Voiced",
+place:"Alveolar",
+manner:"Fricative"
+},
+{
+symbol:"/ʃ/",
+voicing:"Voiceless",
+place:"Postalveolar",
+manner:"Fricative"
+},
+{
+symbol:"/ʒ/",
+voicing:"Voiced",
+place:"Postalveolar",
+manner:"Fricative"
+},
+{
+symbol:"/h/",
+voicing:"Voiceless",
+place:"Glottal",
+manner:"Fricative"
+},
+{
+symbol:"/tʃ/",
+voicing:"Voiceless",
+place:"Postalveolar",
+manner:"Affricate"
+},
+{
+symbol:"/dʒ/",
+voicing:"Voiced",
+place:"Postalveolar",
+manner:"Affricate"
+},
+{
+symbol:"/m/",
+voicing:"Voiced",
+place:"Bilabial",
+manner:"Nasal"
+},
+{
+symbol:"/n/",
+voicing:"Voiced",
+place:"Alveolar",
+manner:"Nasal"
+},
+{
+symbol:"/ŋ/",
+voicing:"Voiced",
+place:"Velar",
+manner:"Nasal"
+},
+{
+symbol:"/l/",
+voicing:"Voiced",
+place:"Alveolar",
+manner:"Lateral Approximant"
+},
+{
+symbol:"/r/",
+voicing:"Voiced",
+place:"Alveolar",
+manner:"Approximant"
+},
+{
+symbol:"/j/",
+voicing:"Voiced",
+place:"Palatal",
+manner:"Approximant"
+},
+{
+symbol:"/w/",
+voicing:"Voiced",
+place:"Bilabial",
+manner:"Approximant"
+}
+];
+
+const vowels = [
+{
+symbol:"/iː/",
+length:"Long",
+position:"Front",
+height:"High",
+rounding:"Unrounded"
+},
+{
+symbol:"/ɪ/",
+length:"Short",
+position:"Front",
+height:"High",
+rounding:"Unrounded"
+},
+{
+symbol:"/e/",
+length:"Short",
+position:"Front",
+height:"Mid",
+rounding:"Unrounded"
+},
+{
+symbol:"/æ/",
+length:"Short",
+position:"Front",
+height:"Low",
+rounding:"Unrounded"
+},
+{
+symbol:"/ɑː/",
+length:"Long",
+position:"Back",
+height:"Low",
+rounding:"Unrounded"
+},
+{
+symbol:"/ɒ/",
+length:"Short",
+position:"Back",
+height:"Low",
+rounding:"Rounded"
+},
+{
+symbol:"/ɔː/",
+length:"Long",
+position:"Back",
+height:"Mid",
+rounding:"Rounded"
+},
+{
+symbol:"/ʊ/",
+length:"Short",
+position:"Back",
+height:"High",
+rounding:"Rounded"
+},
+{
+symbol:"/uː/",
+length:"Long",
+position:"Back",
+height:"High",
+rounding:"Rounded"
+},
+{
+symbol:"/ʌ/",
+length:"Short",
+position:"Central",
+height:"Mid",
+rounding:"Neutral"
+},
+{
+symbol:"/ɜː/",
+length:"Long",
+position:"Central",
+height:"Mid",
+rounding:"Neutral"
+},
+{
+symbol:"/ə/",
+length:"Short",
+position:"Central",
+height:"Mid",
+rounding:"Neutral"
+}
+];
+
+let current;
+let score = 0;
+let total = 0;
+
+function newQuestion(){
+
+document.getElementById("result").innerHTML="";
+
+const all = [
+...consonants.map(x=>({...x,type:"Consonant"})),
+...vowels.map(x=>({...x,type:"Vowel"}))
+];
+
+current = all[Math.floor(Math.random()*all.length)];
+
+document.getElementById("symbol").textContent=current.symbol;
+document.getElementById("type").textContent=
+"Classify this " + current.type;
+
+if(current.type==="Consonant"){
+document.getElementById("consonantFields").style.display="block";
+document.getElementById("vowelFields").style.display="none";
+}
+else{
+document.getElementById("consonantFields").style.display="none";
+document.getElementById("vowelFields").style.display="block";
+}
+}
+
+function checkAnswer(){
+
+total++;
+
+let correct = true;
+
+if(current.type==="Consonant"){
+
+if(document.getElementById("voicing").value!==current.voicing)
+correct=false;
+
+if(document.getElementById("place").value!==current.place)
+correct=false;
+
+if(document.getElementById("manner").value!==current.manner)
+correct=false;
+
+if(correct){
+score++;
+document.getElementById("result").innerHTML=
+"✅ Correct!";
+}
+else{
+document.getElementById("result").innerHTML=
+`❌ Incorrect<br>
+Correct Answer:<br>
+${current.voicing}<br>
+${current.place}<br>
+${current.manner}`;
+}
+
+}
+
+else{
+
+if(document.getElementById("length").value!==current.length)
+correct=false;
+
+if(document.getElementById("position").value!==current.position)
+correct=false;
+
+if(document.getElementById("height").value!==current.height)
+correct=false;
+
+if(document.getElementById("rounding").value!==current.rounding)
+correct=false;
+
+if(correct){
+score++;
+document.getElementById("result").innerHTML=
+"✅ Correct!";
+}
+else{
+document.getElementById("result").innerHTML=
+`❌ Incorrect<br>
+Correct Answer:<br>
+${current.length}<br>
+${current.position}<br>
+${current.height}<br>
+${current.rounding}`;
+}
+
+}
+
+document.getElementById("score").innerHTML=
+`Score: ${score} / ${total}`;
+
+}
+
+newQuestion();
+
+</script>
+
+</body>
+</html>
